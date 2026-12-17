@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hava Durumu Sınıflandırma & Canlı Paneller</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #f1f5f9;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.24), transparent 38%),
+        radial-gradient(circle at 90% 15%, rgba(34, 211, 238, 0.20), transparent 38%),
+        #090d1a;
+      padding: 22px 16px 52px;
+    }
+
+    .topbar {
+      max-width: 1460px;
+      margin: 0 auto 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: rgba(17, 24, 46, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #94a3b8; }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(139, 92, 246, 0.18);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    .layout-3col {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 285px minmax(0, 1fr) 285px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .layout-3col { grid-template-columns: 1fr; }
+    }
+
+    .side-panel {
+      background: rgba(17, 24, 46, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .side-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .side-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .live-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.15);
+      color: #67e8f9;
+    }
+
+    .city-btn-form {
+      margin: 0 0 9px;
+    }
+
+    .city-row-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(11, 16, 34, 0.82);
+      color: #f1f5f9;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .city-row-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(30, 41, 59, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .city-card-static {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(11, 16, 34, 0.82);
+      margin-bottom: 9px;
+    }
+
+    .city-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .city-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .city-title { font-size: 13.5px; font-weight: 700; }
+    .city-sub { font-size: 11px; color: #94a3b8; }
+    .city-temp { font-size: 14px; font-weight: 800; color: #22d3ee; }
+
+    .city-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .city-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.9);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .city-icon svg { width: 17px; height: 17px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: rgba(17, 24, 46, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .stat-label { font-size: 11.5px; color: #94a3b8; }
+    .stat-num { margin-top: 5px; font-size: 21px; font-weight: 800; color: #22d3ee; }
+
+    .card {
+      background: rgba(17, 24, 46, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+
+    .mid-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    th { color: #cbd5e1; font-size: 11px; text-transform: uppercase; }
+
+    .best-badge {
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(34, 211, 238, 0.18);
+      color: #67e8f9;
+    }
+
+    .feat-item { margin-bottom: 11px; }
+    .feat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .feat-name { display: inline-flex; align-items: center; gap: 6px; }
+
+    .bar-bg {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6, #22d3ee);
+      transition: width 0.35s ease;
+    }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .btn-preset {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      background: rgba(139, 92, 246, 0.14);
+      color: #e9d5ff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .mini-icon { width: 15px; height: 15px; color: #22d3ee; flex-shrink: 0; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0b1022;
+      color: #fff;
+      font-size: 13.5px;
+    }
+
+    .btn-submit {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #07111e;
+      background: linear-gradient(90deg, #22d3ee, #a78bfa);
+      cursor: pointer;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .res-box {
+      padding: 14px;
+      border-radius: 15px;
+      background: #0b1022;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .res-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .res-model { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+    .res-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .weather-visual {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      flex-shrink: 0;
+    }
+    .weather-visual svg { width: 27px; height: 27px; }
+
+    .res-class { font-size: 20px; font-weight: 800; color: #22d3ee; margin-top: 9px; }
+    .res-conf { font-size: 11.5px; color: #c4b5fd; margin-top: 3px; }
+
+    .err {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .svg-bank { display: none; }
+  </style>
+</head>
+<body>
+  <svg class="svg-bank" aria-hidden="true">
+    <symbol id="ico-temp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z"/>
+    </symbol>
+    <symbol id="ico-humidity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 2.7C12 2.7 5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-12.3-7-12.3Z"/>
+    </symbol>
+    <symbol id="ico-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+    </symbol>
+    <symbol id="ico-pressure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"/><path d="m12 12 4-3"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="ico-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M17.5 19H7a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.2 8.3 4 4 0 0 1 17.5 19Z"/>
+    </symbol>
+    <symbol id="ico-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M17.5 15H7a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.2 4.3 4 4 0 0 1 17.5 15Z"/><path d="M8 19v2"/><path d="M12 18v3"/><path d="M16 19v2"/>
+    </symbol>
+    <symbol id="ico-location" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>
+    </symbol>
+    <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>
+    </symbol>
+    <symbol id="ico-param" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 14h5"/>
+    </symbol>
+
+    <symbol id="w-sunny" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="7" fill="#facc15"/>
+      <g stroke="#fde047" stroke-width="2.2" stroke-linecap="round">
+        <line x1="16" y1="2.5" x2="16" y2="6"/><line x1="16" y1="26" x2="16" y2="29.5"/>
+        <line x1="2.5" y1="16" x2="6" y2="16"/><line x1="26" y1="16" x2="29.5" y2="16"/>
+        <line x1="6.5" y1="6.5" x2="9" y2="9"/><line x1="23" y1="23" x2="25.5" y2="25.5"/>
+        <line x1="25.5" y1="6.5" x2="23" y2="9"/><line x1="9" y1="23" x2="6.5" y2="25.5"/>
+      </g>
+    </symbol>
+    <symbol id="w-cloudy" viewBox="0 0 32 32">
+      <path d="M23 23H10a5.5 5.5 0 0 1-.5-11A7.3 7.3 0 0 1 23.8 9.8 4.8 4.8 0 0 1 23 23Z" fill="#cbd5e1"/>
+    </symbol>
+    <symbol id="w-rainy" viewBox="0 0 32 32">
+      <path d="M23 19H10a5 5 0 0 1-.4-10A6.8 6.8 0 0 1 23.4 6.6 4.4 4.4 0 0 1 23 19Z" fill="#94a3b8"/>
+      <g stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round">
+        <line x1="11" y1="22" x2="9.5" y2="27"/><line x1="16.5" y1="22" x2="15" y2="28"/><line x1="22" y1="22" x2="20.5" y2="27"/>
+      </g>
+    </symbol>
+    <symbol id="w-snowy" viewBox="0 0 32 32">
+      <path d="M23 19H10a5 5 0 0 1-.4-10A6.8 6.8 0 0 1 23.4 6.6 4.4 4.4 0 0 1 23 19Z" fill="#e2e8f0"/>
+      <g fill="#7dd3fc">
+        <circle cx="11" cy="23.5" r="1.8"/><circle cx="16.5" cy="26" r="1.8"/><circle cx="22" cy="23.5" r="1.8"/>
+      </g>
+    </symbol>
+    <symbol id="w-default" viewBox="0 0 32 32">
+      <circle cx="13" cy="14" r="5" fill="#fbbf24"/>
+      <path d="M23.5 23H13a4.5 4.5 0 0 1-.3-9A5.8 5.8 0 0 1 24 12.2 4 4 0 0 1 23.5 23Z" fill="#cbd5e1"/>
+    </symbol>
+  </svg>
+
+  <div class="topbar">
+    <div>
+      <h1>Hava Durumu Sınıflandırma & Canlı Paneller</h1>
+      <p>Sol: Türkiye Popüler 10 Şehir • Orta: ML Sınıflandırma & Tahmin • Sağ: Dünya Ülkeleri Anlık Hava</p>
+    </div>
+    <div class="tag">{{ summary.kaynak or "Hazır" }}</div>
+  </div>
+
+  <div class="layout-3col">
+    <!-- SOL PANEL: TÜRKİYE EN POPÜLER 10 ŞEHİR -->
+    <aside class="side-panel">
+      <div class="side-header">
+        <h2>Türkiye (Popüler 10)</h2>
+        <span class="live-badge">ANLIK</span>
+      </div>
+
+      {% for s in tr_sehirler %}
+      <form method="POST" class="city-btn-form">
+        <input type="hidden" name="action" value="from_city" />
+        <input type="hidden" name="secili_sehir_ad" value="{{ s.ad }}" />
+        <input type="hidden" name="secili_sehir_temp" value="{{ s.temp }}" />
+        <input type="hidden" name="secili_sehir_nem" value="{{ s.nem }}" />
+        <button type="submit" class="city-row-btn" title="Sıcaklık ve nemi tahmin formuna aktar">
+          <div class="city-top">
+            <div class="city-name-wrap">
+              <span class="city-icon"><svg><use href="#w-{{ s.ikon }}"></use></svg></span>
+              <div>
+                <div class="city-title">{{ loop.index }}. {{ s.ad }}</div>
+                <div class="city-sub">{{ s.alt }}</div>
+              </div>
+            </div>
+            <div class="city-temp">{{ s.temp }}°C</div>
+          </div>
+          <div class="city-bottom">
+            <span>{{ s.durum }}</span>
+            <span>Nem: %{{ s.nem }}</span>
+          </div>
+        </button>
+      </form>
+      {% endfor %}
+    </aside>
+
+    <!-- ORTA PANEL: SINIFLANDIRMA & TAHMİN -->
+    <main>
+      {% if ready %}
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Temiz Kayıt</div>
+          <div class="stat-num">{{ summary.temiz_satir }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">En İyi Model</div>
+          <div class="stat-num">{{ summary.en_iyi_model }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">En Yüksek Doğruluk</div>
+          <div class="stat-num">%{{ summary.en_iyi_skor }}</div>
+        </div>
+      </div>
+
+      <div class="mid-split">
+        <div class="card">
+          <h2>Model Karşılaştırma</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Acc</th>
+                <th>F1</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in models_table %}
+              <tr>
+                <td>
+                  <strong>{{ m.ad }}</strong>
+                  {% if m.en_iyi %}<span class="best-badge">En İyi</span>{% endif %}
+                </td>
+                <td><strong>%{{ m.accuracy }}</strong></td>
+                <td>%{{ m.f1 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Etkili Özellikler</h2>
+          {% for f in top_features %}
+          <div class="feat-item">
+            <div class="feat-top">
+              <span class="feat-name">
+                <svg class="mini-icon"><use href="#ico-{{ f.ikon }}"></use></svg>
+                <span>{{ f.ozellik }}</span>
+              </span>
+              <strong>%{{ f.yuzde }}</strong>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" data-width="{{ f.genislik }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Canlı Hava Durumu Tahmini</h2>
+
+        <form method="POST" class="presets">
+          <button class="btn-preset" type="submit" name="action" value="preset_p1">Örnek #1</button>
+          <button class="btn-preset" type="submit" name="action" value="preset_p2">Örnek #2</button>
+          <button class="btn-preset" type="submit" name="action" value="preset_p3">Örnek #3</button>
+        </form>
+
+        <form method="POST">
+          <input type="hidden" name="action" value="predict" />
+          <div class="form-grid">
+            {% for col in feature_cols %}
+            <div>
+              <label class="field-label" for="col_{{ col }}">
+                <svg class="mini-icon"><use href="#ico-{{ feature_icons.get(col, 'param') }}"></use></svg>
+                <span>{{ col }}</span>
+              </label>
+              {% if col in encoders %}
+                <select id="col_{{ col }}" name="{{ col }}" required>
+                  {% for opt in encoders[col].classes_ %}
+                    <option value="{{ opt }}" {% if form_vals.get(col) == opt|string %}selected{% endif %}>{{ opt }}</option>
+                  {% endfor %}
+                </select>
+              {% else %}
+                <input id="col_{{ col }}" type="number" step="any" name="{{ col }}" value="{{ form_vals.get(col, '0') }}" required />
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <button class="btn-submit" type="submit">3 Modelde Tahmin Et</button>
+        </form>
+
+        {% if error %}
+          <div class="err">{{ error }}</div>
+        {% endif %}
+
+        {% if tahminler %}
+        <div class="results">
+          {% for t in tahminler %}
+          <div class="res-box">
+            <div class="res-head">
+              <div>
+                <div class="res-model">{{ t.model }}</div>
+                <div class="res-sub">{{ t.not_metni }}</div>
+              </div>
+              <div class="weather-visual">
+                <svg><use href="#w-{{ t.ikon }}"></use></svg>
+              </div>
+            </div>
+            <div class="res-class">{{ t.sonuc }}</div>
+            {% if t.guven is not none %}
+              <div class="res-conf">Maksimum Olasılık: %{{ t.guven }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </main>
+
+    <!-- SAĞ PANEL: BAZI ÜLKELERİN ANLIK HAVA DURUMU -->
+    <aside class="side-panel">
+      <div class="side-header">
+        <h2>Dünya Ülkeleri</h2>
+        <span class="live-badge">ANLIK</span>
+      </div>
+
+      {% for u in dunya_sehirler %}
+      <div class="city-card-static">
+        <div class="city-top">
+          <div class="city-name-wrap">
+            <span class="city-icon"><svg><use href="#w-{{ u.ikon }}"></use></svg></span>
+            <div>
+              <div class="city-title">{{ u.ad }}</div>
+              <div class="city-sub">{{ u.alt }}</div>
+            </div>
+          </div>
+          <div class="city-temp">{{ u.temp }}°C</div>
+        </div>
+        <div class="city-bottom">
+          <span>{{ u.durum }}</span>
+          <span>Nem: %{{ u.nem }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </aside>
+  </div>
+
+  <script>
+    document.querySelectorAll(".bar-fill").forEach(function (el) {
+      var w = parseFloat(el.dataset.width || "0");
+      if (!isNaN(w)) {
+        el.style.width = Math.max(0, Math.min(100, w)) + "%";
+      }
+    });
+  </script>
+</body>
+</html>
