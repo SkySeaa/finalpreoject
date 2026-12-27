@@ -1,0 +1,15 @@
+YANKI  •  FİNAL PROJESİ
+
+Uygulama için Yankı 5.2 klasöründeki Yanki52.exe dosyasını açın.
+Yalnızca bir sürüm açık olsun. Kısayol tercihi eski profilinizden gelebilir.
+Profil verileri bu pakete dahil edilmedi. Yeni bir deneme hesabı oluşturabilirsiniz.
+
+Yanki-Proje.docx kitabınıza aktarabileceğiniz düzenlenebilir metindir. PDF aynı içeriğin baskı düzenidir.
+Yanki-Savunma.pdf sözlü sınav için 90 saniyelik giriş, üç dakikalık demo ve 18 sorudan oluşur.
+Deneyler.ipynb kaynak kodunu kullanır. Windows'ta Yankı 5.2 klasöründe python -m pip install -r requirements.txt komutunu çalıştırın. Aynı Python ortamıyla defteri bu klasörde açın. Çalıştırılmış hücrelerin sayıları farklı bilgisayarlarda değişebilir.
+
+İlk proje klasöründe eski tek dosyalı sürüm, özgün EXE ve spec yer alır.
+Yankı 1, 2, 3, 4, 5, 5.1 ve 5.2 ayrı ayrı kaynak kodu, gereksinimler, kılavuz, EXE ve klasöre uyarlanmış PyInstaller tarifi içerir. Kaynaktan derlemek için seçilen sürüm klasöründe python -m PyInstaller --noconfirm Yanki52.spec komutundaki dosya adını o sürümün spec adıyla değiştirin. build ve __pycache__ klasörleri yeniden üretilebilir.
+Arayüz örnekleri önceki geliştirme adımlarından ekranlardır. Ana pencerenin yerleşimi sürüme göre değişebilir.
+
+Son derleme 5.2’dir. Masaüstünde 5.1 için kurulan Başlat kısayolundan bağımsız olarak bu klasördeki 5.2 uygulamasını kullanabilirsiniz.

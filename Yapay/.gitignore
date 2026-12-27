@@ -1,0 +1,10 @@
+build/
+dist/
+__pycache__/
+*.pyc
+*.exe
+*.sqlite
+*.sqlite3
+.env
+.venv/
+.ipynb_checkpoints/

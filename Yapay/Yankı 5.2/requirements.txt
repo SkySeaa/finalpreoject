@@ -1,0 +1,4 @@
+PyQt5==5.15.11
+SpeechRecognition==3.18.0
+sounddevice==0.5.6
+PyInstaller==6.22.3
